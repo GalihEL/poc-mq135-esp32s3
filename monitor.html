@@ -1,0 +1,88 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MQ135 | Akuisisi satu kanal</title>
+<style>
+body{max-width:1000px;margin:4vh auto;padding:0 18px;font:17px/1.5 Arial;color:#183235}h1{font-size:32px;margin:0}p{margin:10px 0}button,input{font:inherit;padding:8px 13px;border-radius:5px;border:1px solid #9aafaf;background:white;margin:3px}button:enabled{cursor:pointer;color:white;background:#10584f}button:disabled{color:#899}canvas{width:100%;margin:12px 0}#msg{font-weight:bold;color:#93410c;min-height:28px}#live{font-size:23px;font-variant-numeric:tabular-nums}hr{border:0;border-top:1px solid #cbd7d7;margin:22px 0}small{color:#476064}table{width:100%;font-size:15px;border-collapse:collapse;text-align:right}td,th{border-bottom:1px solid #ddd;padding:6px}
+</style>
+<h1>Respons tegangan MQ135</h1>
+<p>ESP32-S3 / ADS1115 A0 &nbsp; | &nbsp; 1 sampel per detik</p>
+<button id="connect">Hubungkan USB</button>
+<input id="label" value="kosong-01" aria-label="Nama percobaan" size="16">
+<button id="start" disabled>Mulai siklus</button><button id="stop" disabled>Batalkan</button>
+<button id="save" disabled>Unduh CSV</button><button id="png" disabled>Grafik PNG</button>
+<p id="msg">Tutup Serial Monitor Arduino sebelum menghubungkan USB.</p>
+<div id="live">Menunggu data</div>
+<canvas id="plot" width="1500" height="480"></canvas>
+<div id="stats">Grafik menunjukkan tegangan setelah pembagi. Sumbu vertikal menyesuaikan rentang data.</div>
+<hr><b>Riwayat sesi ini</b>
+<table><thead><tr><th>Uji</th><th>Dasar (V)</th><th>Puncak Δ (%)</th><th>Sisa akhir (%)</th><th>Baris</th></tr></thead><tbody id="history"></tbody></table>
+<p><small>Dasar 60 detik, paparan 100 detik, pemulihan 150 detik. Ikuti perubahan fase di layar. Simpan CSV dan PNG sebelum percobaan berikutnya. Riwayat hilang saat halaman ditutup. Tegangan tidak menunjukkan kadar mikroba.</small></p>
+<script>
+const $=id=>document.getElementById(id),mean=a=>a.reduce((s,x)=>s+x,0)/a.length
+let port,rows=[],idle=[],active=false,trial='',valid=false,linked=false
+function buttons(){
+ $('start').disabled=!linked||active;$('stop').disabled=!linked||!active
+ $('save').disabled=$('png').disabled=!rows.length||active
+ $('connect').disabled=!!port;$('label').disabled=active
+}
+function draw(a,run){
+ const c=$('plot'),g=c.getContext('2d'),n=run?309:119
+ g.fillStyle='white';g.fillRect(0,0,1500,480)
+ let lo=Math.min(...a)-.003,hi=Math.max(...a)+.003
+ const x=i=>120+1330*i/n,y=v=>395-315*(v-lo)/(hi-lo)
+ g.font='23px Arial';g.fillStyle='#183235';g.fillText(run?trial+'   /   A0 (V)':'Pantau   /   A0 (V)',120,32)
+ if(run){g.fillStyle='#e7f3ef';g.fillRect(x(60),70,x(160)-x(60),325)
+ g.fillStyle='#183235';for(const [i,t] of [[10,'Dasar'],[85,'Paparan'],[200,'Pemulihan']])g.fillText(t,x(i),63)}
+ for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4;g.fillStyle='#456';g.fillText(v.toFixed(4),15,y(v)+7);g.fillStyle='#ccd9d9';g.fillRect(120,y(v),1330,1)}
+ g.fillStyle='#456';for(const i of run?[0,60,110,160,210,260,309]:[0,30,60,90,119])g.fillText(i,x(i)-10,427)
+ g.fillText(run?'Waktu sejak mulai (detik)':'Urutan sampel terbaru',640,469)
+ g.strokeStyle='#10584f';g.lineWidth=3;g.beginPath();a.forEach((v,i)=>g.lineTo(x(i),y(v)));g.stroke()
+}
+function metrics(a){
+ const b=a.slice(0,60),v=mean(b),d=a.map(z=>100*(z/v-1)),p=d.slice(60,160)
+ const peak=p.reduce((s,t)=>Math.abs(t)>Math.abs(s)?t:s)
+ const area=p.reduce((s,t,i)=>s+(i===0||i===99?0.5:1)*t,0)
+ const t90=peak===0?-1:p.findIndex(t=>t/peak>=.9)
+ return [v.toFixed(5),peak.toFixed(3),Math.abs(mean(d.slice(-10))).toFixed(3),
+ area.toFixed(2),mean(p.slice(-10)).toFixed(3),((p[20]-p[5])/15).toFixed(4),t90<0?'—':t90,
+ (100*Math.sqrt(mean(b.map(z=>(z-v)**2)))/v).toFixed(3)]
+}
+function finish(){
+ active=false;buttons()
+ const a=rows.map(r=>+r[4])
+ valid=rows.length===310&&rows.every((r,i)=>+r[2]===i&&r[1]===(i<60?'DASAR':i<160?'PAPAR':'PULIH')&&(!i||Math.abs((+r[0]-rows[i-1][0])-1000)<=250))
+ if(!valid){$('msg').textContent='Rekaman tidak lengkap atau waktu terputus. Ulangi.';return}
+ const [b,p,e,area,last,slope,t90,cv]=metrics(a)
+ $('msg').textContent='Selesai. Unduh CSV dan grafik sebelum mulai lagi.'
+ $('stats').textContent='CV dasar '+cv+'% | Luas bertanda '+area+' %·s | Rerata 10 s terakhir paparan '+last+'% | Kemiringan 5–20 s '+slope+' %/s | t90 relatif '+t90+' s'
+ const tr=$('history').insertRow();for(const s of [trial,b,p,e,rows.length])tr.insertCell().textContent=s
+}
+function line(s){
+ if(s==='# MULAI'){trial=$('label').value.replace(/[^a-z0-9_-]/gi,'_').slice(0,40)||'uji';active=true;valid=false;rows=[];$('stats').textContent='Merekam '+trial;buttons();return}
+ if(s==='# SELESAI'){finish();return}
+ if(s.startsWith('# ERROR')||s==='# BATAL'){active=false;$('msg').textContent=s;buttons();return}
+ if(s.startsWith('#')){if(active)$('msg').textContent=s;return}
+ const r=s.split(',');if(r.length!==7||!Number.isFinite(+r[4]))return
+ linked=true;buttons()
+ $('live').textContent=r[1]+'   |   A0 '+r[4]+' V   |   AO ≈ '+r[5]+' V'+(r[6]?'   |   Δ '+r[6]+'%':'')
+ if(r[1]==='PANTAU'){
+ if(active){active=false;$('msg').textContent='Siklus terputus.';buttons()}
+ idle.push(+r[4]);if(idle.length>120)idle.shift();if(!rows.length){draw(idle,false);$('msg').textContent='Pantau kestabilan tegangan sebelum memulai.'}return}
+ if(!active)return
+ rows.push(r);draw(rows.map(z=>+z[4]),true)
+ const i=+r[2];$('msg').textContent=(i<55?'Biarkan udara sekitar':i<60?'Siapkan objek':i<155?'Dekatkan objek sekarang':i<160?'Bersiap menjauhkan objek':'Jauhkan objek sekarang')+'   |   '+(i<60?60-i:i<160?160-i:310-i)+' detik tersisa di fase ini'
+}
+async function send(s){const w=port.writable.getWriter();try{await w.write(new TextEncoder().encode(s))}finally{w.releaseLock()}}
+$('start').onclick=()=>send('s');$('stop').onclick=()=>send('x')
+$('connect').onclick=async()=>{
+ if(!navigator.serial){$('msg').textContent='Gunakan Chrome atau Edge desktop.';return}
+ let reader
+ try{port=await navigator.serial.requestPort();await port.open({baudRate:115200});buttons()
+ reader=port.readable.getReader();let buf='',decoder=new TextDecoder()
+ while(true){const {done,value}=await reader.read();if(done)break;buf+=decoder.decode(value,{stream:true});let parts=buf.split('\n');buf=parts.pop();for(const t of parts)line(t.trim())}
+ }catch(e){$('msg').textContent=e.message}
+ finally{reader?.releaseLock();try{await port?.close()}catch{}port=null;linked=active=false;buttons()}
+}
+function download(url,ext){let a=document.createElement('a');a.href=url;a.download=trial+(valid?'':'-parsial')+ext;a.click()}
+$('save').onclick=()=>{const url=URL.createObjectURL(new Blob(['ms,fase,detik,raw,A0_V,AO_estimasi_V,delta_persen\n'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));download(url,'.csv');setTimeout(()=>URL.revokeObjectURL(url),5000)}
+$('png').onclick=()=>download($('plot').toDataURL(),'.png')
+</script></html>
