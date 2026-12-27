@@ -1,0 +1,5 @@
+.pio/
+hasil/
+*.csv
+__pycache__/
+.vscode/
