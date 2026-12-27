@@ -12,7 +12,7 @@ float total=0, base=0;
 void setup(){
   Serial.begin(115200);
   analogReadResolution(12);
-  analogSetPinAttenuation(ADC_PIN, ADC_ATTEN_DB_12);
+  analogSetPinAttenuation(ADC_PIN, ADC_11db);
   Serial.println("# ESP32-S3 ADC internal GPIO4");
   Serial.println("# s = mulai, x = batal. Pantau 1 Hz");
   Serial.println("# ms,fase,detik,raw,A0_V,AO_estimasi_V,delta_persen (A0_V = GPIO4, raw kosong)");
