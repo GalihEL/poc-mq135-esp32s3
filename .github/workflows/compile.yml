@@ -13,3 +13,4 @@ jobs:
           arduino-cli core update-index --additional-urls "$url"
           arduino-cli core install esp32:esp32@4.0.0 --additional-urls "$url"
           arduino-cli compile --fqbn esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi MQ135_PoC
+          arduino-cli compile --fqbn esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi MQ135_ADC_Internal

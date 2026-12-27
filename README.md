@@ -84,3 +84,10 @@ Ini demonstrasi sebagian F1 dan pengolahan sinyal F3. Respons tegangan berbeda d
 ## Acuan
 
 [Winsen MQ135](https://www.winsen-sensor.com/sensors/voc-sensor/mq135.html) • [TI ADS1115](https://www.ti.com/lit/ds/symlink/ads1115.pdf) • [Espressif DevKitC-1](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html) • [Instalasi Arduino ESP32](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html)
+
+
+## PoC tanpa ADS1115
+
+Buka MQ135_ADC_Internal/MQ135_ADC_Internal.ino. Gunakan ESP32S3 Dev Module dan Arduino-ESP32 4.0.0. Lepas ADS1115 dan semua kabelnya. Gunakan pembagi 1 kOhm + 1 kOhm sesuai gambar pembagi. Hubungkan C15 ke GPIO4, E20 ke GND ESP32, A10 ke AO MQ135, serta GND dan VCC MQ135 ke GND bersama dan keluaran 5 V yang sudah diverifikasi. Pertahankan satu kabel USB dan cabut sebelum merangkai.
+
+Untuk tes awal dengan sensor dilepas, pakai masukan R1 ke 3V3. Pantauan GPIO4 seharusnya sekitar 1,65 V. Cabut USB dan lepaskan jumper uji sebelum memasang AO. File monitor.html tetap bisa dipakai. Tulisan A0 di monitor berarti tegangan pada GPIO4 untuk sketch ini dan kolom raw dibiarkan kosong. Tegangan dihitung dari rerata 16 pembacaan terkalibrasi oleh Arduino pada tiap detik. Gunakan hasil sebagai bukti respons satu sensor dengan ADC internal.
