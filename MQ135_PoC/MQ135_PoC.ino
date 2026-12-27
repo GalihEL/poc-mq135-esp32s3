@@ -2,7 +2,7 @@
 #include <Wire.h>
 constexpr int SDA_PIN=8, SCL_PIN=9;
 constexpr uint8_t ADDR=0x48;
-constexpr float R_TOP=10000, R_BOTTOM=10000; // ohm
+constexpr float R_TOP=1000, R_BOTTOM=1000; // ohm
 static_assert(R_TOP>0 && R_BOTTOM>0 && 5.25f*R_BOTTOM/(R_TOP+R_BOTTOM)<3.1f,
               "Periksa rasio pembagi");
 uint32_t due;

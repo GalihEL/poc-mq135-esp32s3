@@ -24,16 +24,20 @@ Cabut USB setiap mengubah sambungan. Gunakan kabel data. Pin 5V/VBUS harus benar
 Biarkan MQ135 DO, ADS1115 ALRT dan A1–A3 kosong. Bila breakout tidak punya pull-up, tambahkan satu 4,7 kΩ dari SDA ke 3V3 dan satu dari SCL ke 3V3. Jangan tarik ke 5 V.
 
 ```
-MQ135 AO ─── R1 10 kΩ ───●──── ADS1115 A0
+MQ135 AO ─── R1 1 kΩ ───●──── ADS1115 A0
                           │
-                       R2 10 kΩ
+                       R2 1 kΩ
                           │
 GND bersama ──────────────┘
 ```
 
-Contoh pada satu sisi breadboard standar dengan kolom A–E yang terhubung per baris. AO ke A10, R1 dari B10 ke B15, jumper A0 ke C15, R2 dari D15 ke D20, E20 ke GND. Pastikan B15, C15, D15 tersambung. Cek rel yang putus di tengah. Jangan pasang kedua kaki satu resistor pada baris yang sama.
+![Posisi jumper dan resistor](wiring.png)
 
-A0 = AO × R2/(R1 + R2). Dua resistor sama besar membagi dua, sehingga 5 V menjadi 2,5 V. Gunakan dua 10 kΩ, idealnya toleransi 1%. Bila berbeda, periksa kembali tegangan terburuk termasuk toleransi, lalu ubah R_TOP dan R_BOTTOM dalam ohm di sketch. Jangan sambungkan AO langsung ke A0 atau GPIO. Rentang ADC ±4,096 V tidak mengubah batas masukan terhadap catu 3,3 V. Pembagi ikut membebani keluaran modul. Estimasi AO hanya berlaku saat pembagi terpasang.
+Dua resistor 1 kOhm memberi beban total 2 kOhm pada AO. Tegangan AO dapat berubah akibat beban ini. Pakai pasangan yang sama untuk seluruh percobaan dan ukur ulang kondisi dasar setelah mengganti resistor.
+
+Contoh pada satu sisi breadboard standar dengan kolom A–E yang terhubung per baris. AO ke A10, R1 dari B1 ke B15, jumper A0 ke C15, R2 dari D15 ke D20, E20 ke GND. Pastikan B15, C15, D15 tersambung. Cek rel yang putus di tengah. Jangan pasang kedua kaki satu resistor pada baris yang sama.
+
+A0 = AO × R2/(R1 + R2). Dua resistor sama besar membagi dua, sehingga 5 V menjadi 2,5 V. Gunakan dua 1 kΩ, idealnya toleransi 1%. Bila berbeda, periksa kembali tegangan terburuk termasuk toleransi, lalu ubah R_TOP dan R_BOTTOM dalam ohm di sketch. Jangan sambungkan AO langsung ke A0 atau GPIO. Rentang ADC ±4,096 V tidak mengubah batas masukan terhadap catu 3,3 V. Pembagi ikut membebani keluaran modul. Estimasi AO hanya berlaku saat pembagi terpasang.
 
 ## 2. Arduino IDE di Windows
 
