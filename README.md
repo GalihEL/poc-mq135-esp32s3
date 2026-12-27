@@ -8,6 +8,10 @@ Diasumsikan board pengembangan ESP32-S3 N16R8 dengan GPIO8 dan GPIO9 bebas, brea
 
 Cabut USB setiap mengubah sambungan. Gunakan kabel data. Pin 5V/VBUS harus benar-benar menyediakan daya saat USB terhubung dan jalur dayanya harus mampu memasok board serta pemanas. Pemanas MQ135 saja hingga 950 mW, sekitar 190 mA pada 5 V. Pin VIN pada beberapa papan hanya masukan. Jika meragukan, pinjam multimeter dan cek skema serta tegangan berbeban sebelum menyambungkan AO. Jangan menyuntikkan catu kedua ke pin USB/5V board. Pemanas menjadi panas. Gunakan permukaan tahan panas, ventilasi baik dan pengawasan. Jauhkan cairan, pelarut, api, dan bahan mudah terbakar.
 
+![Wiring lengkap ESP32-S3, MQ135 dan ADS1115](wiring-lengkap.png)
+
+Pada gambar lengkap, baris 20 sisi A–E berfungsi sebagai ground bersama. A20 untuk GND ESP32, B20 untuk GND ADS1115, C20 untuk ADDR, D20 untuk kaki bawah R2, dan E20 untuk GND MQ135. Gunakan satu kabel per sambungan. Tidak perlu jumper ground tambahan. Ikuti label pin pada modul fisik.
+
 | Dari | Ke |
 |---|---|
 | ESP32 3V3 | ADS1115 VDD atau VCC |
@@ -35,7 +39,7 @@ GND bersama ──────────────┘
 
 Dua resistor 1 kOhm memberi beban total 2 kOhm pada AO. Tegangan AO dapat berubah akibat beban ini. Pakai pasangan yang sama untuk seluruh percobaan dan ukur ulang kondisi dasar setelah mengganti resistor.
 
-Contoh pada satu sisi breadboard standar dengan kolom A–E yang terhubung per baris. AO ke A10, R1 dari B1 ke B15, jumper A0 ke C15, R2 dari D15 ke D20, E20 ke GND. Pastikan B15, C15, D15 tersambung. Cek rel yang putus di tengah. Jangan pasang kedua kaki satu resistor pada baris yang sama.
+Contoh pada satu sisi breadboard standar dengan kolom A–E yang terhubung per baris. AO ke A10, R1 dari B1 ke B15, jumper A0 ke C15, R2 dari D15 ke D20, E20 ke GND MQ135. Pastikan B15, C15, D15 tersambung. Cek rel yang putus di tengah. Jangan pasang kedua kaki satu resistor pada baris yang sama.
 
 A0 = AO × R2/(R1 + R2). Dua resistor sama besar membagi dua, sehingga 5 V menjadi 2,5 V. Gunakan dua 1 kΩ, idealnya toleransi 1%. Bila berbeda, periksa kembali tegangan terburuk termasuk toleransi, lalu ubah R_TOP dan R_BOTTOM dalam ohm di sketch. Jangan sambungkan AO langsung ke A0 atau GPIO. Rentang ADC ±4,096 V tidak mengubah batas masukan terhadap catu 3,3 V. Pembagi ikut membebani keluaran modul. Estimasi AO hanya berlaku saat pembagi terpasang.
 
