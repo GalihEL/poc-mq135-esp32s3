@@ -6,10 +6,10 @@ jobs:
   compile:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: arduino/setup-arduino-cli@v2
       - run: |
           url=https://espressif.github.io/arduino-esp32/package_esp32_index.json
           arduino-cli core update-index --additional-urls "$url"
-          arduino-cli core install esp32:esp32@3.2.1 --additional-urls "$url"
+          arduino-cli core install esp32:esp32@4.0.0 --additional-urls "$url"
           arduino-cli compile --fqbn esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi MQ135_PoC

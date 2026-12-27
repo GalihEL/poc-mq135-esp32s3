@@ -1,4 +1,6 @@
 // ESP32-S3 + ADS1115. Serial 115200. A0 harus lewat pembagi.
+#include <Arduino.h>
+#include <esp_arduino_version.h>
 #include <Wire.h>
 constexpr int SDA_PIN=8, SCL_PIN=9;
 constexpr uint8_t ADDR=0x48;
@@ -12,7 +14,7 @@ float total=0, base=0;
 bool readReg(uint8_t reg, uint16_t &out){
   Wire.beginTransmission(ADDR);
   Wire.write(reg);
-  if(Wire.endTransmission()!=0 || Wire.requestFrom(ADDR,(uint8_t)2)!=2) return false;
+  if(Wire.endTransmission()!=0 || Wire.requestFrom(ADDR, size_t(2))!=2) return false;
   out=uint16_t(Wire.read())<<8;
   out|=Wire.read();
   return true;
@@ -38,7 +40,13 @@ bool sample(int16_t &raw){
 
 void setup(){
   Serial.begin(115200);
-  Wire.begin(SDA_PIN,SCL_PIN,100000);
+  Serial.printf("# Arduino-ESP32 %d.%d.%d, SDA=%d SCL=%d\n",
+                ESP_ARDUINO_VERSION_MAJOR, ESP_ARDUINO_VERSION_MINOR,
+                ESP_ARDUINO_VERSION_PATCH, SDA_PIN, SCL_PIN);
+  while(!Wire.begin(SDA_PIN, SCL_PIN, 100000)){
+    Serial.println("# ERROR inisialisasi I2C, periksa GPIO8 dan GPIO9");
+    delay(2000);
+  }
   Wire.setTimeOut(50);
   Serial.println("# s = mulai, x = batal. Pantau 1 Hz");
   Serial.println("# ms,fase,detik,raw,A0_V,AO_estimasi_V,delta_persen");

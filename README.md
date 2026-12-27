@@ -47,7 +47,7 @@ A0 = AO × R2/(R1 + R2). Dua resistor sama besar membagi dua, sehingga 5 V menja
 
 1. Unduh ZIP dari tombol Code di GitHub, ekstrak, lalu instal [Arduino IDE](https://www.arduino.cc/en/software/).
 2. File → Preferences → Additional Boards Manager URLs. Tambahkan https://espressif.github.io/arduino-esp32/package_esp32_index.json .
-3. Boards Manager → cari esp32 → instal **esp32 by Espressif Systems 3.2.1**. Wire sudah tersedia.
+3. Boards Manager → cari esp32 → instal **esp32 by Espressif Systems 4.0.0**. Wire sudah tersedia.
 4. Buka MQ135_PoC/MQ135_PoC.ino. Pilih Tools → Board → ESP32S3 Dev Module. Flash Size 16MB, PSRAM OPI PSRAM untuk N16R8. Pengaturan partisi bawaan cukup untuk sketch ini.
 5. Untuk percobaan pertama pasang ADS1115 saja, hubungkan A0 ke GND tanpa MQ135. Gunakan port USB bertanda UART/COM dan USB CDC On Boot Disabled. Jika memakai port USB native, gunakan USB Mode Hardware CDC and JTAG dan USB CDC On Boot Enabled. Pilih COM yang muncul saat kabel masuk.
 6. Klik Verify lalu Upload. Bila berhenti di Connecting, tahan BOOT, tekan dan lepas RESET/EN, lepas BOOT, cek lagi COM dan ulangi Upload. Setelah upload tekan RESET bila perlu.
